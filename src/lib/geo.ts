@@ -40,6 +40,24 @@ export function geoToWorld(ll: LonLat): Pt {
   };
 }
 
+/** Обратное преобразование: мировые координаты → долгота/широта. */
+export function worldToGeo(p: Pt): LonLat {
+  return [
+    origin[0] + p.x / (mPerDegLon() * UNITS_PER_M),
+    origin[1] - p.y / (M_PER_DEG_LAT * UNITS_PER_M),
+  ];
+}
+
+/** Единицы схемы на градус долготы на широте проекции. */
+export function unitsPerDegLon(): number {
+  return mPerDegLon() * UNITS_PER_M;
+}
+
+/** Единицы схемы на градус широты. */
+export function unitsPerDegLat(): number {
+  return M_PER_DEG_LAT * UNITS_PER_M;
+}
+
 /** Широта/долгота → километры между точками (для подписей и статистики). */
 export function geoKm(a: LonLat, b: LonLat): number {
   const dx = (a[0] - b[0]) * mPerDegLon();

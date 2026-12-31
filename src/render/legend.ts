@@ -3,6 +3,8 @@ import { contrastInk, depthColor } from '../lib/color';
 import { statusAt, statsAt } from '../lib/lifecycle';
 import type { DrawContext, Viewport } from './context';
 import { mapFont, roundRectPath } from './theme';
+import { basemap, basemapAttribution } from '../state/basemap';
+import { basemapCoverage } from './basemap';
 
 function tracking(ctx: CanvasRenderingContext2D, px: number): void {
   const anyCtx = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
@@ -121,15 +123,19 @@ export function legendLayout(
 
 /** Подпись об источнике данных (ODbL требует указания авторства). */
 export function drawAttribution(d: DrawContext): void {
-  const src = d.project.source;
-  if (!src || !d.layers.legend.visible) return;
+  if (!d.layers.legend.visible) return;
+  // Подпись соответствует тому, что реально нарисовано: тайлы или векторная подложка.
+  const tiles = basemapAttribution(basemap.get());
+  const showTiles = Boolean(tiles) && basemapCoverage() > 0.2;
+  const label = showTiles ? `${tiles} · ODbL` : (d.project.source?.label ?? (tiles ? `${tiles} · ODbL` : ''));
+  if (!label) return;
   const { ctx } = d;
   ctx.save();
   ctx.font = mapFont(d.style.font, 9, 500);
   ctx.textAlign = 'right';
   ctx.textBaseline = 'bottom';
   ctx.fillStyle = 'rgba(243,244,246,0.3)';
-  ctx.fillText(src.label, d.view.width - 18, d.view.height - 92);
+  ctx.fillText(label, d.view.width - 18, d.view.height - 92);
   ctx.restore();
 }
 

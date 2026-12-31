@@ -12,6 +12,7 @@ import {
   Globe2,
   Layers,
   Locate,
+  Map as MapIcon,
   Maximize2,
   Minus,
   MousePointer2,
@@ -48,7 +49,15 @@ export function useCameraZoom(): number {
   return useSyncExternalStore(camera.subscribe, () => camera.view.zoom, () => camera.view.zoom);
 }
 
-export function TopBar({ onExport, onCity }: { onExport: () => void; onCity: () => void }) {
+export function TopBar({
+  onExport,
+  onCity,
+  onBasemap,
+}: {
+  onExport: () => void;
+  onCity: () => void;
+  onBasemap: () => void;
+}) {
   const { state, dispatch } = useApp();
   const { edit, save, loadSaved } = useProjectActions();
   const zoom = useCameraZoom();
@@ -166,6 +175,9 @@ export function TopBar({ onExport, onCity }: { onExport: () => void; onCity: () 
           </IconBtn>
           <IconBtn title="Скачать .json" onClick={() => downloadProject(state.project)}>
             <Download size={15} strokeWidth={2} />
+          </IconBtn>
+          <IconBtn title="Подложка карты" onClick={onBasemap}>
+            <MapIcon size={15} strokeWidth={2} />
           </IconBtn>
           <IconBtn title="Загрузить город из OpenStreetMap" onClick={onCity}>
             <Globe2 size={15} strokeWidth={2} />

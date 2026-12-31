@@ -12,6 +12,7 @@ import {
 } from './network';
 import { drawStationLabels, drawStations } from './stations';
 import { drawSubstrate } from './substrate';
+import { drawBasemap, vectorSubstrateNeeded } from './basemap';
 import { drawDepotRuns, drawTrains } from './trains';
 import { polygonPath, roundRectPath } from './theme';
 
@@ -110,7 +111,12 @@ export function drawScene(d: DrawContext): void {
   ctx.fillStyle = d.style.ground;
   ctx.fillRect(0, 0, d.view.width, d.view.height);
 
-  if (d.layers.substrate.visible) drawSubstrate(d);
+  if (d.layers.substrate.visible) {
+    // Настоящая карта (тайлы OpenStreetMap/Esri) — приоритет; векторная схема города
+    // остаётся запасным вариантом, когда тайлы недоступны.
+    if (vectorSubstrateNeeded()) drawSubstrate(d);
+    drawBasemap(d);
+  }
   drawZones(d);
   if (d.layers.tunnels.visible || d.layers.stations.visible) {
     drawSSVs(d);

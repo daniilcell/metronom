@@ -10,7 +10,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "smoke": "esbuild scripts/render-smoke.ts --bundle --platform=node --format=cjs --outfile=.cache/smoke.cjs --log-level=warning && node .cache/smoke.cjs",
-    "smoke:osm": "./node_modules/.bin/esbuild scripts/osm-smoke.ts --bundle --platform=node --format=cjs --outfile=.cache/osm.cjs --log-level=warning --external:@napi-rs/canvas && node .cache/osm.cjs"
+    "smoke:osm": "./node_modules/.bin/esbuild scripts/osm-smoke.ts --bundle --platform=node --format=cjs --outfile=.cache/osm.cjs --log-level=warning --external:@napi-rs/canvas && node .cache/osm.cjs",
+    "smoke:tiles": "./node_modules/.bin/esbuild scripts/basemap-smoke.ts --bundle --platform=node --format=cjs --outfile=.cache/bm.cjs --log-level=warning --external:@napi-rs/canvas && node .cache/bm.cjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
