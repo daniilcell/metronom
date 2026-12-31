@@ -2,6 +2,7 @@ import type { Layer, LayerId, Project, Selection, StyleConfig, TrainState } from
 import type { NetworkModel } from '../lib/network';
 import type { Pt } from '../lib/geometry';
 import type { TrainSim } from '../lib/sim';
+import type { TravelResult } from '../lib/travel';
 
 export interface Viewport {
   width: number;
@@ -36,6 +37,8 @@ export interface DrawContext {
   trains: TrainState[];
   sim: TrainSim | null;
   draft: DraftShape | null;
+  /** режим изохрон: время в пути от выбранной станции */
+  travel: TravelResult | null;
   dpr: number;
   time: number;
   interactive: boolean;

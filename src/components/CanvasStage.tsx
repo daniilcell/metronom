@@ -38,7 +38,7 @@ const YEAR_PER_SECOND = 2.6;
 
 export function CanvasStage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const { state, dispatch, net, routes } = useApp();
+  const { state, dispatch, net, routes, travel } = useApp();
   const { edit } = useProjectActions();
   const [size, setSize] = useState({ w: 1, h: 1 });
 
@@ -52,6 +52,8 @@ export function CanvasStage() {
   const hoverRef = useRef<ReturnType<typeof hitTest>>(null);
   const dragRef = useRef<Drag>(null);
   const simRef = useRef<TrainSim | null>(null);
+  const travelRef = useRef(travel);
+  travelRef.current = travel;
   const [draftHint, setDraftHint] = useState<string | null>(null);
   const lastYearDispatch = useRef(state.year);
 
@@ -157,6 +159,7 @@ export function CanvasStage() {
         trains: snapshot.trains,
         sim,
         draft: draftRef.current,
+        travel: travelRef.current,
         dpr,
         time: now / 1000,
         interactive: true,
@@ -219,6 +222,17 @@ export function CanvasStage() {
 
     if (e.button === 1 || e.button === 2 || e.shiftKey) {
       dragRef.current = { kind: 'pan', lastX: p.x, lastY: p.y };
+      return;
+    }
+
+    // режим изохрон: клик по станции — новое начало отсчёта
+    if (st.travelFrom !== null) {
+      if (hit?.kind === 'station') {
+        dispatch({ type: 'travel', stationId: hit.id });
+        dispatch({ type: 'select', selection: hit });
+      } else {
+        dragRef.current = { kind: 'pan', lastX: p.x, lastY: p.y };
+      }
       return;
     }
 

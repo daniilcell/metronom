@@ -6,6 +6,7 @@ import { buildNetwork } from '../src/lib/network';
 import { buildRoutes } from '../src/lib/routes';
 import { TrainSim } from '../src/lib/sim';
 import { drawScene } from '../src/render/scene';
+import { travelTimes } from '../src/lib/travel';
 import type { DrawContext, Viewport } from '../src/render/context';
 
 for (const f of [
@@ -34,7 +35,14 @@ function viewFor(zoom: number, cx: number, cy: number): Viewport {
   return { width: W, height: H, zoom, panX: W / 2 - cx * zoom, panY: H / 2 - cy * zoom };
 }
 
-function shot(name: string, year: number, view: Viewport, selection: DrawContext['selection'] = null) {
+function shot(
+  name: string,
+  year: number,
+  view: Viewport,
+  selection: DrawContext['selection'] = null,
+  travelFrom: string | null = null,
+) {
+  const travel = travelFrom ? travelTimes(project, net, year, travelFrom) : null;
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d') as unknown as CanvasRenderingContext2D;
   // прогреваем симуляцию
@@ -53,6 +61,7 @@ function shot(name: string, year: number, view: Viewport, selection: DrawContext
     trains: snap.trains,
     sim,
     draft: null,
+    travel,
     dpr: 1,
     time: 6,
     interactive: true,
@@ -92,4 +101,6 @@ shot('preview-depth', 2026, (() => {
   return viewFor(zoomFit, cx, cy);
 })());
 project.style.depthMode = false;
+shot('preview-travel', 2026, appView, null, 'st-l1-moskovskaya');
+shot('preview-travel-zoom', 2026, viewFor(1.35, -120, 40), null, 'st-l2-moskovskaya');
 console.log('zoomFit', zoomFit.toFixed(3));

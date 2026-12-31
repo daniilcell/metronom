@@ -13,6 +13,7 @@ import {
   Layers,
   Locate,
   Map as MapIcon,
+  Timer,
   Maximize2,
   Minus,
   MousePointer2,
@@ -113,6 +114,28 @@ export function TopBar({
           >
             <Layers size={15} strokeWidth={2} />
             <span className="hidden 2xl:inline">Глубина</span>
+          </IconBtn>
+          <IconBtn
+            title="Время в пути от станции (изохроны)"
+            active={state.travelFrom !== null}
+            onClick={() => {
+              if (state.travelFrom !== null) {
+                dispatch({ type: 'travel', stationId: null });
+                return;
+              }
+              const sel = state.selection;
+              const fallback =
+                (sel?.kind === 'station' ? sel.id : null) ??
+                state.project.stations.find((s) => (s.interchangeIds?.length ?? 0) > 0)?.id ??
+                state.project.stations[0]?.id ??
+                null;
+              if (!fallback) return;
+              dispatch({ type: 'travel', stationId: fallback });
+              dispatch({ type: 'toast', message: 'Время в пути: кликните станцию, чтобы сменить начало' });
+            }}
+          >
+            <Timer size={15} strokeWidth={2} />
+            <span className="hidden 2xl:inline">Изохроны</span>
           </IconBtn>
           <IconBtn
             title="Поезда-змейки"
