@@ -60,11 +60,8 @@ export function hitTest(h: HitContext, screen: Pt): Selection {
   // ССВ
   for (const ssv of project.ssvs) {
     if (statusAt(ssv.dates, h.year) === 'hidden') continue;
-    for (let i = 1; i < ssv.points.length; i++) {
-      const near = nearestOnPath({ pts: ssv.points, cum: cumulative(ssv.points), total: 0 }, world);
-      if (near.distance < tol) return { kind: 'ssv', id: ssv.id };
-      void i;
-    }
+    const path = { pts: ssv.points, cum: cumulative(ssv.points), total: 0 };
+    if (nearestOnPath(path, world).distance < tol) return { kind: 'ssv', id: ssv.id };
   }
 
   // Зоны (по убыванию площади — сверху меньшая)

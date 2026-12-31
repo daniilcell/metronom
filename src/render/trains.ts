@@ -1,8 +1,8 @@
 import { mix, rgba } from '../lib/color';
 import { makePath, pointAt, roundPolyline } from '../lib/geometry';
 import { statusAt } from '../lib/lifecycle';
-import { applyWorldTransform, layerAlpha, withScreenSpace, type DrawContext } from './context';
-import { mapFont, roundRectPath } from './theme';
+import { applyWorldTransform, layerAlpha, type DrawContext } from './context';
+import { roundRectPath } from './theme';
 
 /** Поезда-«змейки»: вагоны изгибаются строго по кривым пути. */
 export function drawTrains(d: DrawContext): void {
@@ -88,18 +88,3 @@ export function drawDepotRuns(d: DrawContext): void {
   ctx.restore();
 }
 
-/** Счётчик поездов в движении — для HUD. */
-export function trainCountLabel(d: DrawContext): string {
-  const running = d.trains.filter((t) => d.net.lines.get(t.lineId)?.visible).length;
-  return `${running} составов в движении`;
-}
-
-export function drawTrainHover(d: DrawContext): void {
-  if (!d.sim) return;
-  withScreenSpace(d, (c) => {
-    c.font = mapFont(d.style.font, 10, 600);
-    c.fillStyle = 'rgba(156,163,175,0.75)';
-    c.textAlign = 'right';
-    c.fillText(trainCountLabel(d), d.view.width - 24, d.view.height - 24);
-  });
-}

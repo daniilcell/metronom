@@ -56,7 +56,12 @@ export function LeftPanel() {
     <div className="pointer-events-auto absolute bottom-[132px] left-3 top-[68px] z-20 flex w-[312px] flex-col overflow-hidden rounded-[4px] bg-[#1C1E22] shadow-flat">
       <div className="grid grid-cols-3 gap-1 bg-[#1C1E22] p-1.5">
         <TabBtn active={tab === 'layers'} onClick={() => setTab('layers')} icon={<Layers size={13} />} label="Слои" />
-        <TabBtn active={tab === 'lines'} onClick={() => setTab('lines')} icon={<Route size={13} />} label="Линии" />
+        <TabBtn
+          active={tab === 'lines'}
+          onClick={() => setTab('lines')}
+          icon={<Route size={13} />}
+          label="Линии и депо"
+        />
         <TabBtn active={tab === 'style'} onClick={() => setTab('style')} icon={<SlidersHorizontal size={13} />} label="Стиль" />
       </div>
       <div className="thin-scroll flex-1 overflow-y-auto pb-3">

@@ -107,9 +107,8 @@ export function buildRoutes(project: Project, net: NetworkModel): Map<string, Li
 
     // Терминальные узлы (степень 1)
     const terminals: Array<{ seg: TrackSegment; atStart: boolean }> = [];
-    for (const [key, list] of byNode) {
+    for (const list of byNode.values()) {
       if (list.length === 1) terminals.push(list[0]);
-      void key;
     }
     for (const t of terminals) found.push(walk(t.seg, !t.atStart));
     if (found.length === 0) found.push(walk(segs[0], false));

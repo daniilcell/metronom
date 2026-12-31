@@ -1,5 +1,5 @@
 import type { BadgeShape, MetroLine, Project, StyleConfig } from '../types';
-import { contrastInk, depthColor, mix, rgba } from '../lib/color';
+import { contrastInk, depthColor } from '../lib/color';
 import { statusAt, statsAt } from '../lib/lifecycle';
 import type { DrawContext, Viewport } from './context';
 import { mapFont, roundRectPath } from './theme';
@@ -332,6 +332,4 @@ export function drawDepthScale(d: DrawContext): void {
   ctx.textAlign = 'right';
   ctx.fillText('−70 м', x + w, y + h + 12);
   ctx.restore();
-  void mix;
-  void rgba;
 }

@@ -305,19 +305,3 @@ export function deleteSelection(project: Project, selection: Selection): Project
   }
 }
 
-export function duplicateStation(project: Project, stationId: string, offset: Vec2): Project {
-  const station = project.stations.find((s) => s.id === stationId);
-  if (!station) return project;
-  const copy: Station = {
-    ...station,
-    id: uid('st'),
-    name: `${station.name}-2`,
-    pos: { x: station.pos.x + offset.x, y: station.pos.y + offset.y },
-    exits: station.exits.map((e) => ({
-      ...e,
-      id: uid('exit'),
-      pos: { x: e.pos.x + offset.x, y: e.pos.y + offset.y },
-    })),
-  };
-  return { ...project, stations: [...project.stations, copy] };
-}

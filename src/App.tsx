@@ -7,6 +7,7 @@ import { Inspector } from './components/Inspector';
 import { Timeline } from './components/Timeline';
 import { ExportDialog } from './components/ExportDialog';
 import { saveLocal } from './state/storage';
+import { setCustomFontStack } from './render/theme';
 
 function Toast() {
   const { state, dispatch } = useApp();
@@ -43,6 +44,7 @@ function Workspace() {
 
   useEffect(() => {
     const font = state.project.style.customFont.trim();
+    setCustomFontStack(font);
     document.documentElement.style.setProperty('--map-font', font || 'Inter');
   }, [state.project.style.customFont]);
 

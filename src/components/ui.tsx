@@ -1,26 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { isHex } from '../lib/color';
 
 /* Плоские примитивы интерфейса: без рамок, без прозрачности, без градиентов. */
-
-export function Panel({
-  children,
-  className = '',
-  style,
-}: {
-  children: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <div
-      className={`bg-[#1C1E22] shadow-flat no-select ${className}`}
-      style={{ borderRadius: 4, ...style }}
-    >
-      {children}
-    </div>
-  );
-}
 
 export function SectionLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
@@ -316,13 +297,3 @@ export function Row({ children, className = '' }: { children: ReactNode; classNa
   return <div className={`flex items-center gap-1.5 px-3 py-1.5 ${className}`}>{children}</div>;
 }
 
-export function Pill({ children, color }: { children: ReactNode; color?: string }) {
-  return (
-    <span
-      className="inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 text-[10px] font-semibold"
-      style={{ background: '#262930', color: color ?? '#C7CBD3' }}
-    >
-      {children}
-    </span>
-  );
-}

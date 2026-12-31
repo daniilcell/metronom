@@ -4,15 +4,24 @@ import type { Pt } from '../lib/geometry';
 export const UI_FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif';
 
+let customStack = 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif';
+
 export const MAP_FONT_STACKS: Record<StyleConfig['font'], string> = {
   'sf-pro': '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif',
   helvetica: '"Helvetica Neue", Helvetica, Arial, sans-serif',
   inter: 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif',
-  custom: 'var(--map-font, Inter), "Helvetica Neue", Helvetica, Arial, sans-serif',
+  custom: customStack,
 };
 
+/** Кастомный шрифт схемы: canvas не понимает CSS-переменные, стек подставляется в JS. */
+export function setCustomFontStack(stack: string): void {
+  customStack = stack.trim() || 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif';
+  MAP_FONT_STACKS.custom = customStack;
+}
+
 export function mapFont(font: StyleConfig['font'], size: number, weight = 600): string {
-  return `${weight} ${size}px ${MAP_FONT_STACKS[font]}`;
+  const stack = font === 'custom' ? customStack : MAP_FONT_STACKS[font];
+  return `${weight} ${size}px ${stack}`;
 }
 
 export function roundRectPath(

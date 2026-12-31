@@ -1,5 +1,5 @@
 import type { ExitTemplate, StreetExit, Vec2 } from '../types';
-import { add, mul, perp, rotate } from './geometry';
+import { add, mul, perp } from './geometry';
 
 export const EXIT_TEMPLATES: Array<{ id: ExitTemplate; name: string; hint: string }> = [
   { id: 'pavilion', name: 'Одиночный павильон', hint: 'Один выход, наклонный ход на поверхность' },
@@ -58,17 +58,3 @@ export function buildExits(
   }));
 }
 
-export function exitDirection(angle: number): string {
-  const deg = ((angle * 180) / Math.PI + 360) % 360;
-  const dirs = ['В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ', 'С', 'СВ'];
-  return dirs[Math.round(deg / 45) % 8];
-}
-
-export function templateOffset(template: ExitTemplate, i: number): Vec2 {
-  const list = TEMPLATE_OFFSETS[template];
-  return list[Math.min(i, list.length - 1)] ?? { x: 0, y: 0 };
-}
-
-export function rotateOffset(off: Vec2, angle: number): Vec2 {
-  return rotate(off, angle);
-}

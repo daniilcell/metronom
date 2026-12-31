@@ -1,19 +1,7 @@
 import type { Station, TerminalPreset, TrackSegment } from '../types';
 import { darken, depthColor, mix, rgba } from '../lib/color';
 import { growthAt, statusAt } from '../lib/lifecycle';
-import {
-  dist,
-  lerp,
-  makePath,
-  norm,
-  offsetPath,
-  perp,
-  pointAt,
-  slicePath,
-  sub,
-  type PolyPath,
-  type Pt,
-} from '../lib/geometry';
+import { dist, lerp, offsetPath, perp, pointAt, type PolyPath, type Pt } from '../lib/geometry';
 import {
   applyWorldTransform,
   inView,
@@ -582,35 +570,3 @@ export function drawSelectionForSegment(d: DrawContext): void {
   }
   ctx.restore();
 }
-
-export function pathSubset(points: Pt[]): Pt[] {
-  if (points.length <= 2) return points;
-  const path = makePath(points);
-  return slicePath(path, 0, path.total * 0.5);
-}
-
-export function segmentDirectionAt(seg: TrackSegment, end: 'start' | 'end'): { pos: Pt; dir: Pt } {
-  const pts = seg.points;
-  if (end === 'start') {
-    return { pos: pts[0], dir: norm(sub(pts[0], pts[1] ?? pts[0])) };
-  }
-  return {
-    pos: pts[pts.length - 1],
-    dir: norm(sub(pts[pts.length - 1], pts[pts.length - 2] ?? pts[pts.length - 1])),
-  };
-}
-
-export function segmentLength(seg: TrackSegment): number {
-  return makePath(seg.points).total;
-}
-
-export function setupGlow(ctx: CanvasRenderingContext2D, color: string, intensity: number): void {
-  if (intensity <= 0.03) {
-    ctx.shadowBlur = 0;
-    return;
-  }
-  ctx.shadowColor = rgba(color, Math.min(0.8, 0.45 * intensity));
-  ctx.shadowBlur = 15 * intensity;
-}
-
-export const stationDistance = dist;

@@ -1,5 +1,4 @@
 import { rgba } from '../lib/color';
-import { statusAt } from '../lib/lifecycle';
 import { applyWorldTransform, type DrawContext } from './context';
 import { drawLegend, drawYearHUD, drawDepthScale } from './legend';
 import {
@@ -133,5 +132,4 @@ export function drawScene(d: DrawContext): void {
   drawLegend(d);
   drawYearHUD(d);
   drawDepthScale(d);
-  void statusAt;
 }

@@ -1,5 +1,5 @@
 import type { CapsuleStyle, MetroLine, Station, StationMarker } from '../types';
-import { contrastInk, darken, depthColor, mix, rgba } from '../lib/color';
+import { darken, depthColor, mix, rgba } from '../lib/color';
 import { growthAt, statusAt } from '../lib/lifecycle';
 import { dist, perp, type Pt } from '../lib/geometry';
 import type { StationGroup } from '../lib/network';
@@ -627,27 +627,3 @@ function candidatesFor(
 }
 
 /* ───────────────────── Служебные подписи ───────────────────── */
-
-export function drawStationSelectionHandles(d: DrawContext): void {
-  const sel = d.selection;
-  if (!sel || sel.kind !== 'station') return;
-  const station = d.project.stations.find((s) => s.id === sel.id);
-  if (!station) return;
-  const { ctx } = d;
-  ctx.save();
-  applyWorldTransform(d);
-  ctx.strokeStyle = 'rgba(243,244,246,0.85)';
-  ctx.lineWidth = 1.2 / d.view.zoom;
-  ctx.setLineDash([4 / d.view.zoom, 4 / d.view.zoom]);
-  ctx.beginPath();
-  ctx.arc(station.pos.x, station.pos.y, 16, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-}
-
-export function capsuleColorForStation(d: DrawContext, station: Station): string {
-  const line = d.net.lines.get(station.lineId);
-  return line?.palette.capsule ?? '#1C1E22';
-}
-
-export const poorContrastInk = contrastInk;
