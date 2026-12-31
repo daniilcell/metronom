@@ -5,6 +5,7 @@ import { camera } from '../state/camera';
 import { buildProjectFromCity, cityExtentKm } from '../lib/cityImport';
 import { OsmError, loadCity, searchPlaces, type OsmPlace } from '../lib/osm';
 import { Btn, TextInput, Toggle } from './ui';
+import { basemap } from '../state/basemap';
 
 /**
  * Импорт города из OpenStreetMap: Nominatim ищет населённый пункт,
@@ -87,6 +88,7 @@ export function CityDialog({ open, onClose }: { open: boolean; onClose: () => vo
       setStage('Сборка схемы…');
       const project = buildProjectFromCity(city, { substrate: withSubstrate, metro: withMetro });
       dispatch({ type: 'load', project });
+      if (basemap.get() === 'none') basemap.set('osm-dark');
       dispatch({ type: 'year', year: project.yearMax });
       const focus = project.stations.length > 0
         ? project.stations.map((st) => st.pos)
@@ -229,7 +231,8 @@ export function CityDialog({ open, onClose }: { open: boolean; onClose: () => vo
 
         <div className="px-3.5 pb-1 pt-1 text-[9.5px] leading-relaxed text-[#5F6570]">
           Данные © участники OpenStreetMap, лицензия ODbL. Запросы идут напрямую из браузера, ничего не хранится
-          на сервере. Текущая схема будет заменена — перед импортом можно скачать её в .json.
+          на сервере. Подложка из OSM — запасной вариант для офлайна: обычно карта рисуется тайлами (меню
+          «Подложка» в верхней панели). Текущая схема будет заменена — её можно заранее скачать в .json.
         </div>
 
         <div className="flex gap-1.5 px-3 pb-2 pt-2">
