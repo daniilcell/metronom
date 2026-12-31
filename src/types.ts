@@ -175,8 +175,12 @@ export interface Zone {
 export interface MapFeature {
   id: string;
   name: string;
-  kind: 'park' | 'quarter' | 'water' | 'road';
+  kind: 'park' | 'quarter' | 'water' | 'road' | 'district';
   points: Vec2[];
+  /** относительная толщина для дорог: 1 — магистраль, 0.55 — мост */
+  weight?: number;
+  /** точка постановки подписи, если центроид не подходит (реки) */
+  anchor?: Vec2;
 }
 
 export interface LegendConfig {

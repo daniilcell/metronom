@@ -48,6 +48,28 @@ export function drawBadge(
   return { width: w, height: h };
 }
 
+/** Какие строки легенды реально показывать в этом году. */
+function legendPresence(project: Project, style: StyleConfig, year: number) {
+  const lg = style.legend;
+  const lines = project.lines.filter((l) => l.visible && statusAt(l.dates, year) !== 'hidden');
+  const tunnels = new Set(
+    project.segments.filter((s) => statusAt(s.dates, year) !== 'hidden').map((s) => s.tunnelType),
+  );
+  return {
+    lines: lg.showLines ? lines.length : 0,
+    shield: lg.showTunnels && tunnels.has('shield-10m') ? 1 : 0,
+    twin: lg.showTunnels && tunnels.has('twin-6m') ? 1 : 0,
+    interchange:
+      lg.showInterchange && project.stations.some((s) => (s.interchangeIds?.length ?? 0) > 0) ? 1 : 0,
+    construction:
+      lg.showConstruction &&
+      project.segments.some((s) => statusAt(s.dates, year) === 'construction')
+        ? 1
+        : 0,
+    depot: lg.showDepot && project.depots.some((dp) => statusAt(dp.dates, year) !== 'hidden') ? 1 : 0,
+  };
+}
+
 interface LegendLayout {
   x: number;
   y: number;
@@ -62,16 +84,15 @@ export function legendLayout(
   year: number,
 ): LegendLayout {
   const lg = style.legend;
-  const activeLines = project.lines.filter(
-    (l) => l.visible && statusAt(l.dates, year) !== 'hidden',
-  );
+  const presence = legendPresence(project, style, year);
   const rows =
     1 +
-    (lg.showLines ? activeLines.length : 0) +
-    (lg.showTunnels ? 2 : 0) +
-    (lg.showInterchange ? 1 : 0) +
-    (lg.showConstruction ? 1 : 0) +
-    (lg.showDepot ? 1 : 0);
+    presence.lines +
+    presence.shield +
+    presence.twin +
+    presence.interchange +
+    presence.construction +
+    presence.depot;
   const w = 250;
   const h = 32 + rows * 21;
   const margin = 20;
@@ -155,7 +176,9 @@ export function drawLegend(d: DrawContext): void {
     y += 21;
   };
 
-  if (lg.showTunnels) {
+  const presence = legendPresence(d.project, d.style, d.year);
+
+  if (presence.shield) {
     rowGlyph('Двухпутный тоннель · щит 10 м', (gx, gy) => {
       ctx.strokeStyle = '#8B93A1';
       ctx.lineWidth = 6.4;
@@ -173,6 +196,8 @@ export function drawLegend(d: DrawContext): void {
       ctx.lineTo(gx + 18, gy + 1.6);
       ctx.stroke();
     });
+  }
+  if (presence.twin) {
     rowGlyph('Однопутные тоннели · 6 м', (gx, gy) => {
       ctx.strokeStyle = '#8B93A1';
       ctx.lineWidth = 2.6;
@@ -186,7 +211,7 @@ export function drawLegend(d: DrawContext): void {
     });
   }
 
-  if (lg.showInterchange) {
+  if (presence.interchange) {
     rowGlyph('Пересадочный узел · смарт-капсула', (gx, gy) => {
       roundRectPath(ctx, gx, gy - 6, 20, 12, 6);
       ctx.fillStyle = '#E7EAF1';
@@ -201,7 +226,7 @@ export function drawLegend(d: DrawContext): void {
     });
   }
 
-  if (lg.showConstruction) {
+  if (presence.construction) {
     rowGlyph('Строящийся участок', (gx, gy) => {
       ctx.strokeStyle = '#9CA3AF';
       ctx.lineWidth = 3;
@@ -215,7 +240,7 @@ export function drawLegend(d: DrawContext): void {
     });
   }
 
-  if (lg.showDepot) {
+  if (presence.depot) {
     rowGlyph('Электродепо · веер путей', (gx, gy) => {
       ctx.strokeStyle = '#8B93A1';
       ctx.lineWidth = 1.4;

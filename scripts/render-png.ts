@@ -81,12 +81,12 @@ const appView: Viewport = {
   panY: top + ((H - top - bottom) * 0.94) / 2 - cy * appZoom,
 };
 shot('preview-app', 2026, appView);
-shot('preview-crossA', 2026, viewFor(3.2, 60, 360), { kind: 'station', id: 'st-2-6' });
-shot('preview-island', 2026, viewFor(3.4, 140, -66), { kind: 'station', id: 'st-1-6' });
-shot('preview-depot', 2026, viewFor(2.2, 700, 170), null);
 shot('preview-macro', 2026, viewFor(zoomFit, cx, cy));
 shot('preview-1995', 1995, viewFor(zoomFit, cx, cy));
-shot('preview-micro', 2026, viewFor(2.8, -60, -60), { kind: 'station', id: 'st-1-5' });
+shot('preview-crossB', 2026, viewFor(3.4, -127, -79), { kind: 'station', id: 'st-l2-moskovskaya' });
+shot('preview-island', 2026, viewFor(3.4, -268, 385), { kind: 'station', id: 'st-l1-zarechnaya' });
+shot('preview-depot', 2026, viewFor(2.6, -349, 693), null);
+shot('preview-micro', 2026, viewFor(3.0, -268, 385), { kind: 'station', id: 'st-l1-zarechnaya' });
 shot('preview-depth', 2026, (() => {
   project.style.depthMode = true;
   return viewFor(zoomFit, cx, cy);

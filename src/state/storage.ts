@@ -1,7 +1,7 @@
 import type { Project } from '../types';
 import { createDemoProject } from '../lib/demo';
 
-const KEY = 'metronom.project.v1';
+const KEY = 'metronom.project.v2';
 
 export function normalizeProject(raw: unknown): Project {
   const base = createDemoProject();
