@@ -6,6 +6,7 @@ import { LeftPanel } from './components/LeftPanel';
 import { Inspector } from './components/Inspector';
 import { Timeline } from './components/Timeline';
 import { ExportDialog } from './components/ExportDialog';
+import { CityDialog } from './components/CityDialog';
 import { saveLocal } from './state/storage';
 import { setCustomFontStack } from './render/theme';
 
@@ -41,6 +42,7 @@ function Autosave() {
 function Workspace() {
   const { state } = useApp();
   const [exportOpen, setExportOpen] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
 
   useEffect(() => {
     const font = state.project.style.customFont.trim();
@@ -57,13 +59,14 @@ function Workspace() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#121316] font-swiss text-[#F3F4F6]">
       <CanvasStage />
-      <TopBar onExport={() => setExportOpen(true)} />
+      <TopBar onExport={() => setExportOpen(true)} onCity={() => setCityOpen(true)} />
       <LeftPanel />
       <Inspector />
       <Timeline onExport={() => setExportOpen(true)} />
       <Toast />
       <Autosave />
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} />
+      <CityDialog open={cityOpen} onClose={() => setCityOpen(false)} />
     </div>
   );
 }

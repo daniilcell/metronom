@@ -11,24 +11,38 @@ import type { Pt } from './geometry';
  */
 export type LonLat = [number, number];
 
-/** Центр проекции — Канавино у Стрелки, середина застройки. */
-export const GEO_ORIGIN: LonLat = [43.965, 56.315];
+/** Центр проекции по умолчанию — Канавино у Стрелки, середина застройки. */
+export const DEFAULT_GEO_ORIGIN: LonLat = [43.965, 56.315];
+
+let origin: LonLat = [...DEFAULT_GEO_ORIGIN];
+
+/** Перенос начала координат: импортируемый город всегда ложится вокруг нуля. */
+export function setGeoOrigin(ll: LonLat): void {
+  origin = [ll[0], ll[1]];
+}
+
+export function getGeoOrigin(): LonLat {
+  return [origin[0], origin[1]];
+}
 
 const UNITS_PER_M = PX_PER_KM / 1000;
 const M_PER_DEG_LAT = 111132;
-const M_PER_DEG_LON = 111320 * Math.cos((GEO_ORIGIN[1] * Math.PI) / 180);
+
+function mPerDegLon(): number {
+  return 111320 * Math.cos((origin[1] * Math.PI) / 180);
+}
 
 /** Долгота/широта → мировые координаты схемы (ось Y вниз). */
 export function geoToWorld(ll: LonLat): Pt {
   return {
-    x: (ll[0] - GEO_ORIGIN[0]) * M_PER_DEG_LON * UNITS_PER_M,
-    y: -(ll[1] - GEO_ORIGIN[1]) * M_PER_DEG_LAT * UNITS_PER_M,
+    x: (ll[0] - origin[0]) * mPerDegLon() * UNITS_PER_M,
+    y: -(ll[1] - origin[1]) * M_PER_DEG_LAT * UNITS_PER_M,
   };
 }
 
 /** Широта/долгота → километры между точками (для подписей и статистики). */
 export function geoKm(a: LonLat, b: LonLat): number {
-  const dx = (a[0] - b[0]) * M_PER_DEG_LON;
+  const dx = (a[0] - b[0]) * mPerDegLon();
   const dy = (a[1] - b[1]) * M_PER_DEG_LAT;
   return Math.hypot(dx, dy) / 1000;
 }

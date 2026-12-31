@@ -119,6 +119,20 @@ export function legendLayout(
   return { x, y, w, h };
 }
 
+/** Подпись об источнике данных (ODbL требует указания авторства). */
+export function drawAttribution(d: DrawContext): void {
+  const src = d.project.source;
+  if (!src || !d.layers.legend.visible) return;
+  const { ctx } = d;
+  ctx.save();
+  ctx.font = mapFont(d.style.font, 9, 500);
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.fillStyle = 'rgba(243,244,246,0.3)';
+  ctx.fillText(src.label, d.view.width - 18, d.view.height - 92);
+  ctx.restore();
+}
+
 export function drawLegend(d: DrawContext): void {
   const lg = d.style.legend;
   if (!lg.enabled || !d.layers.legend.visible) return;

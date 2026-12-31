@@ -9,6 +9,7 @@ import {
   EyeOff,
   GitBranch,
   FolderOpen,
+  Globe2,
   Layers,
   Locate,
   Maximize2,
@@ -47,7 +48,7 @@ export function useCameraZoom(): number {
   return useSyncExternalStore(camera.subscribe, () => camera.view.zoom, () => camera.view.zoom);
 }
 
-export function TopBar({ onExport }: { onExport: () => void }) {
+export function TopBar({ onExport, onCity }: { onExport: () => void; onCity: () => void }) {
   const { state, dispatch } = useApp();
   const { edit, save, loadSaved } = useProjectActions();
   const zoom = useCameraZoom();
@@ -165,6 +166,9 @@ export function TopBar({ onExport }: { onExport: () => void }) {
           </IconBtn>
           <IconBtn title="Скачать .json" onClick={() => downloadProject(state.project)}>
             <Download size={15} strokeWidth={2} />
+          </IconBtn>
+          <IconBtn title="Загрузить город из OpenStreetMap" onClick={onCity}>
+            <Globe2 size={15} strokeWidth={2} />
           </IconBtn>
           <button
             type="button"

@@ -215,6 +215,14 @@ export interface StyleConfig {
   legend: LegendConfig;
 }
 
+export interface ProjectSource {
+  /** подпись об авторских правах на подложку */
+  label: string;
+  place: string;
+  bbox: number[];
+  loadedAt: number;
+}
+
 export interface Project {
   version: number;
   id: string;
@@ -232,6 +240,8 @@ export interface Project {
   features: MapFeature[];
   layers: Layer[];
   style: StyleConfig;
+  /** источник картографических данных, если проект собран из OSM */
+  source?: ProjectSource;
 }
 
 export type Selection =

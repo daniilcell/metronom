@@ -46,11 +46,13 @@ export function TextInput({
   onChange,
   placeholder,
   maxLength,
+  onEnter,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   maxLength?: number;
+  onEnter?: () => void;
 }) {
   return (
     <input
@@ -59,6 +61,12 @@ export function TextInput({
       placeholder={placeholder}
       maxLength={maxLength}
       onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && onEnter) {
+          e.preventDefault();
+          onEnter();
+        }
+      }}
       spellCheck={false}
     />
   );
