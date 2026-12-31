@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-ssr/
+.DS_Store
+*.local
+*.log
+.render.cjs
+.vite/
+coverage/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+.cache/
+*.tsbuildinfo
