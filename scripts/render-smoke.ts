@@ -8,6 +8,7 @@ import type { DrawContext } from '../src/render/context';
 import { statusAt, statsAt } from '../src/lib/lifecycle';
 import { buildExits } from '../src/lib/exits';
 import { pointAt } from '../src/lib/geometry';
+import { travelTimes } from '../src/lib/travel';
 
 interface Call {
   fn: string;
@@ -138,6 +139,26 @@ const draws = calls.reduce<Record<string, number>>((acc, c) => {
 }, {});
 report.push(`вызовов ctx.fill: ${draws.fill ?? 0}, stroke: ${draws.stroke ?? 0}, fillText: ${draws.fillText ?? 0}`);
 report.push(`поездов в последнем кадре: ${sim.update(0.2, 2026, 1, true).trains.length}`);
+
+// ── изохроны: корректность расчёта времени в пути
+{
+  const origin = project.stations.find((s) => s.id === 'st-l1-moskovskaya') ?? project.stations[0];
+  const travel = travelTimes(project, net, project.yearMax, origin.id);
+  if (!travel) throw new Error('изохроны не посчитались');
+  const at = (id: string): number => travel.minutes.get(id) ?? NaN;
+  if (at(origin.id) !== 0) throw new Error('начало отсчёта не равно нулю');
+  const unreachable = project.stations.filter((s) => statusAt(s.dates, project.yearMax) === 'active' && !travel.minutes.has(s.id));
+  if (unreachable.length > 0) throw new Error(`недостижимые станции: ${unreachable.map((s) => s.name).join(', ')}`);
+  const chain = ['st-l1-moskovskaya', 'st-l1-chkalovskaya', 'st-l1-leninskaya', 'st-l1-zarechnaya', 'st-l1-dvigatel'];
+  for (let i = 1; i < chain.length; i++) {
+    if (!(at(chain[i]) > at(chain[i - 1]))) throw new Error(`время не растёт по линии на ${chain[i]}`);
+  }
+  if (!(travel.maxMinutes > 5 && travel.maxMinutes < 120)) throw new Error(`неправдоподобное время: ${travel.maxMinutes}`);
+  if (travel.within.m30 < travel.within.m15) throw new Error('достижимость ломается');
+  report.push(
+    `изохроны от «${travel.originName}»: ${Math.round(travel.maxMinutes)} мин до окраины, 15 мин → ${travel.within.m15}, 30 мин → ${travel.within.m30}`,
+  );
+}
 
 console.log(report.join('\n'));
 console.log('OK: сцена отрисована без ошибок');

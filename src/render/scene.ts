@@ -13,6 +13,7 @@ import {
 import { drawStationLabels, drawStations } from './stations';
 import { drawSubstrate } from './substrate';
 import { drawBasemap, vectorSubstrateNeeded } from './basemap';
+import { drawTravelBadges, drawTravelHalo, drawTravelPanel, drawTravelVeil } from './travel';
 import { drawDepotRuns, drawTrains } from './trains';
 import { polygonPath, roundRectPath } from './theme';
 
@@ -117,14 +118,18 @@ export function drawScene(d: DrawContext): void {
     if (vectorSubstrateNeeded()) drawSubstrate(d);
     drawBasemap(d);
   }
+  // режим изохрон: карта уходит на второй план, сеть подсвечивается временем
+  drawTravelVeil(d);
   drawZones(d);
   if (d.layers.tunnels.visible || d.layers.stations.visible) {
+    drawTravelHalo(d);
     drawSSVs(d);
     drawTunnels(d);
     drawTerminals(d);
   }
   drawDepots(d);
   drawStations(d);
+  drawTravelBadges(d);
   drawTrains(d);
   drawDepotRuns(d);
   drawHoverHints(d);
@@ -136,6 +141,7 @@ export function drawScene(d: DrawContext): void {
   // Экранные слои
   ctx.setTransform(d.dpr, 0, 0, d.dpr, 0, 0);
   drawLegend(d);
+  drawTravelPanel(d);
   drawAttribution(d);
   drawYearHUD(d);
   drawDepthScale(d);

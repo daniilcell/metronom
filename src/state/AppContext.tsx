@@ -19,6 +19,7 @@ import type { LineRoute } from '../lib/routes';
 import { buildNetwork, type NetworkModel } from '../lib/network';
 import { buildRoutes } from '../lib/routes';
 import { createDemoProject } from '../lib/demo';
+import { travelTimes, type TravelResult } from '../lib/travel';
 import { hasLocal, loadLocal, saveLocal } from './storage';
 
 export interface AppState {
@@ -36,6 +37,8 @@ export interface AppState {
   savedAt: number | null;
   hasSaved: boolean;
   activeLineId: string;
+  /** станция, от которой считаем время в пути (режим изохрон) */
+  travelFrom: string | null;
 }
 
 export type Action =
@@ -54,7 +57,8 @@ export type Action =
   | { type: 'pending-exit'; value: ExitTemplate }
   | { type: 'pending-terminal'; value: TerminalPreset }
   | { type: 'pending-platform'; value: PlatformType }
-  | { type: 'saved'; at: number };
+  | { type: 'saved'; at: number }
+  | { type: 'travel'; stationId: string | null };
 
 const HISTORY_LIMIT = 50;
 
@@ -75,6 +79,7 @@ function initialState(): AppState {
     savedAt: null,
     hasSaved: hasLocal(),
     activeLineId: project.lines[0]?.id ?? '',
+    travelFrom: null,
   };
 }
 
@@ -171,6 +176,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, pendingPlatform: action.value };
     case 'saved':
       return { ...state, savedAt: action.at, hasSaved: true };
+    case 'travel':
+      return { ...state, travelFrom: action.stationId };
     default:
       return state;
   }
@@ -181,6 +188,8 @@ interface AppContextValue {
   dispatch: Dispatch<Action>;
   net: NetworkModel;
   routes: Map<string, LineRoute[]>;
+  /** изохроны от выбранной станции (null, если режим выключен) */
+  travel: TravelResult | null;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -199,7 +208,12 @@ export function AppProvider({
   const net = useMemo(() => buildNetwork(state.project), [state.project]);
   const routes = useMemo(() => buildRoutes(state.project, net), [state.project, net]);
 
-  const value = useMemo<AppContextValue>(() => ({ state, dispatch, net, routes }), [state, net, routes]);
+  const travel = useMemo(() => {
+    if (!state.travelFrom) return null;
+    return travelTimes(state.project, net, state.year, state.travelFrom);
+  }, [state.project, state.travelFrom, state.year, net]);
+
+  const value = useMemo<AppContextValue>(() => ({ state, dispatch, net, routes, travel }), [state, net, routes, travel]);
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 

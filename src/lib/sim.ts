@@ -22,6 +22,10 @@ export interface SimSnapshot {
 
 const DWELL_STATION = 1.5;
 const DWELL_TERMINAL = 2.4;
+/** Ускорение/замедление состава: ~1.15 м/с² в единицах схемы (1 ед ≈ 8.6 м). */
+const ACCEL = 1.15 / (1000 / 116);
+/** Минимальная доля от крейсерской скорости на подходе к платформе. */
+const CREEP = 0.18;
 
 /**
  * Симуляция движения составов: остановки в границах платформ,
@@ -133,7 +137,25 @@ export class TrainSim {
         train.dwell -= dt;
         continue;
       }
-      const step = train.speed * speedScale * dt * train.dir;
+      // Физика: разгон от платформы и торможение к следующей
+      const vMax = train.speed * speedScale;
+      const ahead = route.stations.find((st) =>
+        train.dir > 0 ? st.s > train.s + 0.01 : st.s < train.s - 0.01,
+      );
+      const dNext = ahead
+        ? Math.abs(ahead.s - train.s)
+        : train.dir > 0
+          ? Math.max(0, route.length - train.s)
+          : Math.max(0, train.s);
+      const lastS = route.stations.find((st) => st.stationId === train.lastStationId)?.s;
+      const dSince = lastS === undefined ? 45 : Math.abs(train.s - lastS);
+      const vTarget = Math.min(
+        vMax,
+        Math.sqrt(2 * ACCEL * dSince + 0.09 * vMax * vMax),
+        Math.sqrt(2 * ACCEL * dNext) + 0.12 * vMax,
+      );
+      const speed = Math.max(CREEP * vMax, vTarget);
+      const step = speed * dt * train.dir;
       const nextS = train.s + step;
       // Остановка в границах платформ
       const stationHit = route.stations.find((st) => {
