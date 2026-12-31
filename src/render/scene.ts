@@ -1,6 +1,6 @@
 import { rgba } from '../lib/color';
 import { applyWorldTransform, type DrawContext } from './context';
-import { drawLegend, drawYearHUD, drawDepthScale } from './legend';
+import { drawAttribution, drawDepthScale, drawLegend, drawYearHUD } from './legend';
 import {
   drawDepots,
   drawDraft,
@@ -130,6 +130,7 @@ export function drawScene(d: DrawContext): void {
   // Экранные слои
   ctx.setTransform(d.dpr, 0, 0, d.dpr, 0, 0);
   drawLegend(d);
+  drawAttribution(d);
   drawYearHUD(d);
   drawDepthScale(d);
 }

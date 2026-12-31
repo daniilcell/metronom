@@ -1,7 +1,7 @@
 import type { Project } from '../types';
 import { createDemoProject } from '../lib/demo';
 
-const KEY = 'metronom.project.v1';
+const KEY = 'metronom.project.v2';
 
 export function normalizeProject(raw: unknown): Project {
   const base = createDemoProject();
@@ -24,12 +24,23 @@ export function normalizeProject(raw: unknown): Project {
   };
 }
 
+const MAX_CHARS = 4_200_000;
+
 export function saveLocal(project: Project): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(project));
-  } catch {
-    /* хранилище недоступно — молча игнорируем */
+  const write = (p: Project): boolean => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(p));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const full = JSON.stringify(project);
+  // Большие импорты из OSM не влезают в квоту: сохраняем схему без подложки.
+  if (full.length > MAX_CHARS && project.features.length > 0) {
+    if (write({ ...project, features: [] })) return;
   }
+  write(project);
 }
 
 export function loadLocal(): Project | null {

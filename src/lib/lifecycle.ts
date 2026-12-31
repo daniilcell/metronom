@@ -1,7 +1,7 @@
 import type { DateRange, LifecycleStatus, Project, TrackSegment } from '../types';
 import { dist } from './geometry';
 
-export const PX_PER_KM = 55; // условный масштаб схемы: 55 px ≈ 1 км
+export const PX_PER_KM = 116; // масштаб геопривязки: 116 единиц схемы = 1 км
 
 export function statusAt(dates: DateRange, year: number): LifecycleStatus {
   const open = dates.open ?? null;

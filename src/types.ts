@@ -175,8 +175,12 @@ export interface Zone {
 export interface MapFeature {
   id: string;
   name: string;
-  kind: 'park' | 'quarter' | 'water' | 'road';
+  kind: 'park' | 'quarter' | 'water' | 'road' | 'district';
   points: Vec2[];
+  /** относительная толщина для дорог: 1 — магистраль, 0.55 — мост */
+  weight?: number;
+  /** точка постановки подписи, если центроид не подходит (реки) */
+  anchor?: Vec2;
 }
 
 export interface LegendConfig {
@@ -211,6 +215,14 @@ export interface StyleConfig {
   legend: LegendConfig;
 }
 
+export interface ProjectSource {
+  /** подпись об авторских правах на подложку */
+  label: string;
+  place: string;
+  bbox: number[];
+  loadedAt: number;
+}
+
 export interface Project {
   version: number;
   id: string;
@@ -228,6 +240,8 @@ export interface Project {
   features: MapFeature[];
   layers: Layer[];
   style: StyleConfig;
+  /** источник картографических данных, если проект собран из OSM */
+  source?: ProjectSource;
 }
 
 export type Selection =

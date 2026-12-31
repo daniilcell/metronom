@@ -6,14 +6,15 @@ import type { Selection } from '../src/types';
 
 const project = createDemoProject();
 const cases: Array<[string, Selection]> = [
-  ['станция', { kind: 'station', id: 'st-1-5' }],
-  ['станция-кроссА', { kind: 'station', id: 'st-2-6' }],
-  ['участок', { kind: 'segment', id: 'seg-1d' }],
-  ['тупик', { kind: 'terminal', id: 'term-3' }],
+  ['станция', { kind: 'station', id: 'st-l1-moskovskaya' }],
+  ['станция-узел', { kind: 'station', id: 'st-l2-moskovskaya' }],
+  ['участок', { kind: 'segment', id: 'seg-line-1-3' }],
+  ['тупик', { kind: 'terminal', id: 'term-1' }],
   ['депо', { kind: 'depot', id: 'depot-1' }],
-  ['ССВ', { kind: 'ssv', id: 'ssv-2' }],
-  ['зона', { kind: 'zone', id: 'zone-a' }],
+  ['ССВ', { kind: 'ssv', id: 'ssv-1' }],
+  ['зона', { kind: 'zone', id: 'zone-1' }],
   ['линия', { kind: 'line', id: 'line-2' }],
+  ['легенда', { kind: 'legend' }],
   ['легенда', { kind: 'legend' }],
 ];
 
